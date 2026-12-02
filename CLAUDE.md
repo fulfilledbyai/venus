@@ -1,0 +1,28 @@
+# 05 — Circular City (Jacque Fresco / Venus Project tribute)
+
+Interactive three.js model of Fresco's circular city. Static site, Vite, no assets: everything is procedural.
+
+## Commands
+- `npm run dev` (port 5173), `npm run build` → `dist/` (relative base, host anywhere)
+- Screenshots for visual QA: `node tools/shots.mjs <name> "<query>" ...` with the dev server running.
+  Env: `SHOT_DIR`, `W`, `H`, `WAIT` (ms), `EVAL` (JS run before the shot). Queries: `skip`, `hour=`, `view=x,y,z,dist,az,el`, `lens=`, `tour=`, `q=low|medium|high`.
+
+## Where things are
+- `src/city/plan.js` is the single source of truth for geometry (belt radii, sectors, lakes).
+- `src/ui/content.js` holds all on-screen text; every quotation carries a source key.
+- `src/sim/metabolism.js` holds every modelling assumption in `ASSUMPTIONS`; `docs/MODEL.md` must match it.
+- `research/01..05` are the source notes (verification tags on each claim).
+
+## Rules for this project
+- Quote Fresco only from a traced source (see research/04 §A8 for the traced / untraced lists).
+- Anything not from a source is labelled "in this model" / "ours".
+- No Venus Project assets, logo or product naming. It is "Circular City", an unofficial tribute.
+- Not published anywhere yet. The Venus Project's terms reserve all rights and they have issued a takedown
+  against a fan-made circular-city video before, so ask them first: `docs/LETTER-TO-THE-VENUS-PROJECT.md`.
+
+## Gotchas
+- three is pinned to 0.187 (postprocessing 6.39 requires < 0.188). `PCFSoftShadowMap` and `Clock` are gone in r187.
+- `arcSweepGeometry` needs a counter-clockwise profile in (dr, y); closed profiles are auto-corrected, open ones are not.
+- Materials built with `inject()` discard fragments beyond `shared.uBuild` (the construction reveal). Shadows ignore it,
+  so `sun.shadow.intensity` is held at 0 until the reveal ends.
+- Tree cost dominates the triangle budget. Distant woodland uses the one-blob `wild` geometry and casts no shadow.
