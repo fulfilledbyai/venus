@@ -1,0 +1,7 @@
+{
+  // Static site: `npm run build` then `npx wrangler deploy`.
+  "name": "circular-city",
+  "compatibility_date": "2026-11-20",
+  "assets": { "directory": "./dist" },
+  "routes": [{ "pattern": "circular-city.tezzarida.io", "custom_domain": true }]
+}
