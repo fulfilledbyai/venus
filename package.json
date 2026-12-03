@@ -11,10 +11,12 @@
     "shots": "node tools/shots.mjs"
   },
   "dependencies": {
+    "@fontsource/cormorant-garamond": "^5.3.0",
     "@fontsource/ibm-plex-mono": "^5.3.0",
     "@fontsource/ibm-plex-sans": "^5.3.0",
     "@fontsource/instrument-serif": "^5.3.0",
     "@fontsource/michroma": "^5.3.0",
+    "@fontsource/unbounded": "^5.3.0",
     "postprocessing": "^6.39.6",
     "three": "^0.187.0"
   },

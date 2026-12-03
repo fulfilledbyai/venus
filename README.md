@@ -4,7 +4,7 @@ An interactive 3D model of the circular city designed by Jacque Fresco (1916–2
 
 > **Unofficial tribute.** This project is not affiliated with, endorsed by, or produced by The Venus Project or the Jacque Fresco Foundation, and it does not speak for them. The city shown is our own interpretation of Fresco's published work. See [NOTICE](NOTICE).
 
-Live at **https://venus.tezzarida.io**
+Live at **https://venus.tezzarida.io** · по-русски: **https://venus.tezzarida.io/ru/**
 
 ## What you can do in it
 
@@ -44,7 +44,8 @@ Useful URL parameters: `?skip` (no intro), `?hour=21.5`, `?lens=energy`, `?tour=
 | `src/city/flows.js` | The five lenses |
 | `src/city/materials.js` | Procedural materials: window bands, dome ribs and night lighting are drawn in shaders |
 | `src/sim/metabolism.js` | The energy, water and food model, with every assumption in one object |
-| `src/ui/content.js` | Every word on screen, with a source key on each quotation |
+| `src/ui/content.en.js` | Every word on screen, with a source key on each quotation |
+| `src/ui/content.ru.js`, `src/ui/i18n.js` | The Russian text and interface strings. Fresco's quotations are our own translations and are marked as such |
 | `src/engine/` | Renderer, sky and day/night cycle, orbit camera, walking camera, shared maths |
 | `research/` | Source notes with a verification tag on every claim |
 | `docs/` | Design decisions and the metabolism model explained |
@@ -68,7 +69,7 @@ Ideas that would add most:
 2. More of the catalogue: the total-enclosure city, automated construction machines, the university city.
 3. Interiors. The walking camera stops at every wall.
 4. Better numbers in `src/sim/metabolism.js`, with references.
-5. Translations of `src/ui/content.js`.
+5. More translations: copy `src/ui/content.ru.js` and the dictionary in `src/ui/i18n.js`. Corrections to the Russian are welcome too.
 
 Please keep to two rules. Quote Fresco only from a source you have read, and cite it. Mark anything you invent as an assumption.
 

@@ -4,12 +4,13 @@ import { ENTITIES, BELT_TO_ENTITY, LENSES, TOUR, SOURCES, ABOUT } from './conten
 import { BELTS, beltAt, SECTOR, SECTORS, CIVIC, sectorMid, CITY_R, WORLD, AIRPORT, airportPavedDistance } from '../city/plan.js';
 import { LENS_COLORS } from '../city/flows.js';
 import { TAU, clamp } from '../engine/util.js';
+import { T, LANG, LOCALE, setLang } from './i18n.js';
 
 const h = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const fmt = (n, d = 0) => n.toLocaleString('en-US', { maximumFractionDigits: d, minimumFractionDigits: d });
+const fmt = (n, d = 0) => n.toLocaleString(LOCALE, { maximumFractionDigits: d, minimumFractionDigits: d });
 const hex = (n) => '#' + n.toString(16).padStart(6, '0');
-const quoteHtml = (qu) => `<figure class="quote"><blockquote>“${esc(qu.text)}”</blockquote><figcaption>${qu.src === 'RM' ? '' : 'Jacque Fresco · '}<a href="${SOURCES[qu.src].url}" target="_blank" rel="noopener">${esc(SOURCES[qu.src].label)}</a></figcaption></figure>`;
+const quoteHtml = (qu) => `<figure class="quote"><blockquote>“${esc(qu.text)}”</blockquote><figcaption>${qu.src === 'RM' ? '' : T('Jacque Fresco · ')}<a href="${SOURCES[qu.src].url}" target="_blank" rel="noopener">${esc(SOURCES[qu.src].label)}</a>${qu.translated ? T(' · our translation') : ''}</figcaption></figure>`;
 
 const ICONS = {
   null: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/>',
@@ -29,28 +30,28 @@ export function createHud(app) {
 
   // ---------------------------------------------------------------- brand + metabolism bar
   const top = h('header', 'top');
-  top.append(h('div', 'brand', `<span class="mark" aria-hidden="true"></span><div><h1>Venus</h1><p>A study of Jacque Fresco’s design</p></div>`));
+  top.append(h('div', 'brand', `<span class="mark" aria-hidden="true"></span><div><h1>${T('Venus')}</h1><p>${T('A study of Jacque Fresco’s design')}</p></div>`));
   const yields = h('div', 'yields');
   const Y = {};
-  const addYield = (key, label, tip) => { const el = h('div', 'yield', `<span class="yl">${label}</span><span class="yv" data-k="${key}">–</span><span class="ys" data-s="${key}"></span>`); el.title = tip; yields.append(el); Y[key] = { v: el.querySelector('.yv'), s: el.querySelector('.ys') }; };
+  const addYield = (key, label, tip) => { const el = h('div', 'yield', `<span class="yl">${T(label)}</span><span class="yv" data-k="${key}">–</span><span class="ys" data-s="${key}"></span>`); el.title = T(tip); yields.append(el); Y[key] = { v: el.querySelector('.yv'), s: el.querySelector('.ys') }; };
   addYield('pop', 'People', 'Residents housed by the modelled homes and towers. Our assumption: 3 per house, 2.3 per apartment.');
   addYield('power', 'Power', 'Modelled clean supply against demand right now, in megawatts.');
   addYield('store', 'Storage', 'State of the city’s energy store.');
   addYield('water', 'Water', 'Share of household water recovered through the circular waterway (model assumption).');
   addYield('food', 'Food', 'Food grown inside the city against what its residents eat in a year (model).');
   top.append(yields);
-  const clock = h('div', 'clock', `<button class="play" aria-label="Pause time"></button><span class="time">16:48</span><input type="range" min="0" max="24" step="0.05" value="16.8" aria-label="Time of day">`);
+  const clock = h('div', 'clock', `<button class="play" aria-label="${T('Pause time')}"></button><span class="time">16:48</span><input type="range" min="0" max="24" step="0.05" value="16.8" aria-label="${T('Time of day')}">`);
   top.append(clock);
   ui.append(top);
   const timeEl = clock.querySelector('.time'), slider = clock.querySelector('input'), playBtn = clock.querySelector('.play');
   slider.addEventListener('input', () => { state.hourTarget = null; sky.setHour(parseFloat(slider.value)); stopTourHour(); });
   playBtn.addEventListener('click', () => setPlaying(!state.playing));
-  function setPlaying(p) { state.playing = p; playBtn.classList.toggle('paused', !p); playBtn.setAttribute('aria-label', p ? 'Pause time' : 'Run time'); }
+  function setPlaying(p) { state.playing = p; playBtn.classList.toggle('paused', !p); playBtn.setAttribute('aria-label', T(p ? 'Pause time' : 'Run time')); }
   function stopTourHour() {}
 
   // ---------------------------------------------------------------- lens rail
   const rail = h('nav', 'rail');
-  rail.setAttribute('aria-label', 'Lenses');
+  rail.setAttribute('aria-label', T('Lenses'));
   const lensBtns = new Map();
   LENSES.forEach((L, i) => {
     const b = h('button', 'lens', `${icon(L.id)}<span><b>${L.name}</b><i>${L.hint}</i></span>`);
@@ -78,10 +79,10 @@ export function createHud(app) {
   function showEntity(key, feature = null) {
     const E = ENTITIES[key]; if (!E) return;
     state.entity = key;
-    panel.innerHTML = `<button class="close" aria-label="Close">×</button><div class="tag">${esc(E.belt)}</div><h2>${esc(E.title)}</h2><p class="lead">${esc(E.lead)}</p>
-      <h4>In Fresco’s words</h4>${E.plan.map(quoteHtml).join('')}
-      <h4>Why it is here</h4><p>${esc(E.why)}</p>
-      <h4>In this model</h4><p class="model">${esc(E.model)}</p>`;
+    panel.innerHTML = `<button class="close" aria-label="${T('Close')}">×</button><div class="tag">${esc(E.belt)}</div><h2>${esc(E.title)}</h2><p class="lead">${esc(E.lead)}</p>
+      <h4>${T('In Fresco’s words')}</h4>${E.plan.map(quoteHtml).join('')}
+      <h4>${T('Why it is here')}</h4><p>${esc(E.why)}</p>
+      <h4>${T('In this model')}</h4><p class="model">${esc(E.model)}</p>`;
     panel.querySelector('.close').addEventListener('click', hideEntity);
     panel.classList.add('show'); panel.scrollTop = 0;
   }
@@ -89,13 +90,13 @@ export function createHud(app) {
 
   // ---------------------------------------------------------------- tour
   const tourBar = h('section', 'tourbar');
-  tourBar.innerHTML = `<button class="start"><span>Take the tour</span><i>${TOUR.length} stops · 5 min</i></button>
-<button class="start walk"><span>Walk the city</span><i>street level</i></button>
+  tourBar.innerHTML = `<button class="start"><span>${T('Take the tour')}</span><i>${TOUR.length} ${T('stops · 5 min')}</i></button>
+<button class="start walk"><span>${T('Walk the city')}</span><i>${T('street level')}</i></button>
     <div class="stage"><div class="step"></div><h2></h2><p class="t"></p><div class="q"></div>
-    <div class="nav"><button class="prev" aria-label="Previous stop">←</button><div class="dots"></div><button class="next">Next →</button><button class="exit">Explore freely</button></div></div>`;
+    <div class="nav"><button class="prev" aria-label="${T('Previous stop')}">←</button><div class="dots"></div><button class="next">${T('Next →')}</button><button class="exit">${T('Explore freely')}</button></div></div>`;
   ui.append(tourBar);
   const dots = tourBar.querySelector('.dots');
-  TOUR.forEach((_, i) => { const d = h('button', 'dot'); d.setAttribute('aria-label', `Stop ${i + 1}`); d.addEventListener('click', () => goTour(i)); dots.append(d); });
+  TOUR.forEach((_, i) => { const d = h('button', 'dot'); d.setAttribute('aria-label', `${T('Stop')} ${i + 1}`); d.addEventListener('click', () => goTour(i)); dots.append(d); });
   tourBar.querySelector('.start').addEventListener('click', () => goTour(0));
   tourBar.querySelector('.walk').addEventListener('click', () => startWalk());
   tourBar.querySelector('.prev').addEventListener('click', () => goTour(Math.max(0, state.tour - 1)));
@@ -110,7 +111,7 @@ export function createHud(app) {
     tourBar.querySelector('h2').textContent = c.title;
     tourBar.querySelector('.t').textContent = c.text;
     tourBar.querySelector('.q').innerHTML = quoteHtml(c.quote);
-    tourBar.querySelector('.next').textContent = i === TOUR.length - 1 ? 'Finish' : 'Next →';
+    tourBar.querySelector('.next').textContent = T(i === TOUR.length - 1 ? 'Finish' : 'Next →');
     [...dots.children].forEach((d, j) => d.classList.toggle('on', j === i));
     const stage = tourBar.querySelector('.stage'); stage.classList.remove('in'); void stage.offsetWidth; stage.classList.add('in');
     setLens(c.lens || null);
@@ -137,9 +138,9 @@ export function createHud(app) {
   ];
   const walkBar = h('section', 'walkbar');
   walkBar.innerHTML = `<div class="where"><b></b><i></i></div>
-    <div class="places">${PLACES.map((p, i) => `<button data-i="${i}">${p.name}</button>`).join('')}</div>
-    <p class="hint"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move · drag to look · <kbd>Shift</kbd> run · click a building to read about it</p>
-    <button class="leave">Back to the air</button>`;
+    <div class="places">${PLACES.map((p, i) => `<button data-i="${i}">${T(p.name)}</button>`).join('')}</div>
+    <p class="hint"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> ${T('move · drag to look ·')} <kbd>Shift</kbd> ${T('run · click a building to read about it')}</p>
+    <button class="leave">${T('Back to the air')}</button>`;
   ui.append(walkBar);
   const stick = h('div', 'stick', '<i></i>');
   ui.append(stick);
@@ -179,30 +180,31 @@ export function createHud(app) {
   }
   function whereAmI() {
     const p = walk.pos, r = Math.hypot(p.x, p.z);
-    if (Math.hypot(p.x - S.x, p.z - S.z) < 320) return ['City in the Sea', 'on the ring deck'];
-    if (Math.hypot(p.x - AIRPORT.x, p.z - AIRPORT.z) < AIRPORT.flatR) return ['Airport', airportPavedDistance(p.x, p.z) < 0 ? 'on the apron and runways' : 'on the airfield'];
-    const b = beltAt(r); if (!b) return ['Open land', `${fmt(r / 1000, 1)} km from the dome`];
+    if (Math.hypot(p.x - S.x, p.z - S.z) < 320) return [T('City in the Sea'), T('on the ring deck')];
+    if (Math.hypot(p.x - AIRPORT.x, p.z - AIRPORT.z) < AIRPORT.flatR) return [T('Airport'), T(airportPavedDistance(p.x, p.z) < 0 ? 'on the apron and runways' : 'on the airfield')];
+    const b = beltAt(r); if (!b) return [T('Open land'), `${fmt(r / 1000, 1)} ${T('km from the dome')}`];
     const a = (Math.atan2(-p.z, p.x) + TAU) % TAU;
-    return [b.name, `sector ${Math.floor(a / SECTOR) + 1} of ${SECTORS} · ${fmt(r)} m from the centre`];
+    return [T(b.name), `${T('sector')} ${Math.floor(a / SECTOR) + 1} ${T('of')} ${SECTORS} · ${fmt(r)} ${T('m from the centre')}`];
   }
 
   // ---------------------------------------------------------------- about
-  const foot = h('footer', 'foot', `<button class="about">About &amp; sources</button><span>Unofficial tribute · not affiliated with The Venus Project</span>`);
+  const foot = h('footer', 'foot', `<button class="about">${T('About &amp; sources')}</button><button class="lang" aria-label="${LANG === 'ru' ? 'Switch to English' : 'Переключить на русский'}">${LANG === 'ru' ? 'English' : 'Русский'}</button><span>${T('Unofficial tribute · not affiliated with The Venus Project')}</span>`);
   ui.append(foot);
   const modal = h('div', 'modal');
-  modal.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-label="About"><button class="close" aria-label="Close">×</button><h2>${ABOUT.title}</h2>${ABOUT.paragraphs.map((p) => `<p>${esc(p)}</p>`).join('')}
-    <h4>Sources quoted</h4><ul>${Object.values(SOURCES).map((s) => `<li>${esc(s.label)}</li>`).join('')}</ul>
-    <h4>Controls</h4><p class="keys">Drag to orbit · scroll to zoom · right-drag to pan · click anything to read about it · <kbd>1</kbd>–<kbd>6</kbd> lenses · <kbd>Space</kbd> pause time · <kbd>T</kbd> tour · <kbd>G</kbd> walk at street level</p>
+  modal.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-label="${T('About')}"><button class="close" aria-label="${T('Close')}">×</button><h2>${ABOUT.title}</h2>${ABOUT.paragraphs.map((p) => `<p>${esc(p)}</p>`).join('')}
+    <h4>${T('Sources quoted')}</h4><ul>${Object.values(SOURCES).map((s) => `<li>${esc(s.label)}</li>`).join('')}</ul>
+    <h4>${T('Controls')}</h4><p class="keys">${T('Drag to orbit · scroll to zoom · right-drag to pan · click anything to read about it ·')} <kbd>1</kbd>–<kbd>6</kbd> ${T('lenses ·')} <kbd>Space</kbd> ${T('pause time ·')} <kbd>T</kbd> ${T('tour ·')} <kbd>G</kbd> ${T('walk at street level')}</p>
     <p class="disc">${esc(ABOUT.disclaimer)}</p></div>`;
   ui.append(modal);
   foot.querySelector('.about').addEventListener('click', () => modal.classList.add('show'));
+  foot.querySelector('.lang').addEventListener('click', () => setLang(LANG === 'ru' ? 'en' : 'ru'));
   modal.addEventListener('click', (e) => { if (e.target === modal || e.target.classList.contains('close')) modal.classList.remove('show'); });
 
   // ---------------------------------------------------------------- labels
   const labelLayer = h('div', 'labels');
   ui.append(labelLayer);
   const labels = [];
-  const addLabel = (text, pos, min, max, cls = '') => { const el = h('div', `label ${cls}`, esc(text)); labelLayer.append(el); labels.push({ el, pos: new THREE.Vector3(...pos), min, max, shown: false }); };
+  const addLabel = (text, pos, min, max, cls = '') => { const el = h('div', `label ${cls}`, esc(T(text))); labelLayer.append(el); labels.push({ el, pos: new THREE.Vector3(...pos), min, max, shown: false }); };
   const la = sectorMid(2) - 0.12;
   for (const b of BELTS) { if (b.id === 'core') continue; const r = (b.r0 + b.r1) / 2; addLabel(b.name, [Math.cos(la) * r, 8, -Math.sin(la) * r], 1500, 6500, 'belt'); }
   for (const f of city.features) {
@@ -304,9 +306,9 @@ export function createHud(app) {
 
   // ---------------------------------------------------------------- intro
   const intro = h('div', 'intro');
-  intro.innerHTML = `<div class="inner"><p class="eyebrow">An interactive model</p><h1>Venus</h1>
-    <p class="sub">Jacque Fresco designed a city the way an engineer designs a machine: one sector, worked out completely, repeated eight times. Build it and look inside.</p>
-    <button class="go">Build the city</button><p class="fine">Unofficial tribute. Not affiliated with The Venus Project.</p></div>`;
+  intro.innerHTML = `<div class="inner"><p class="eyebrow">${T('An interactive model')}</p><h1>${T('Venus')}</h1>
+    <p class="sub">${T('Jacque Fresco designed a city the way an engineer designs a machine: one sector, worked out completely, repeated eight times. Build it and look inside.')}</p>
+    <button class="go">${T('Build the city')}</button><p class="fine">${T('Unofficial tribute. Not affiliated with The Venus Project.')}</p></div>`;
   ui.append(intro);
   function start(skip = false) {
     if (state.started) return;
@@ -332,11 +334,11 @@ export function createHud(app) {
     if (document.activeElement !== slider) slider.value = hr;
     const s = sim.state;
     Y.pop.v.textContent = fmt(s.population);
-    Y.power.v.innerHTML = `${fmt(s.supply, 0)}<small> / ${fmt(s.demand, 0)} MW</small>`;
+    Y.power.v.innerHTML = `${fmt(s.supply, 0)}<small> / ${fmt(s.demand, 0)} ${T('MW')}</small>`;
     Y.power.s.style.setProperty('--f', clamp(s.supply / (s.demand * 2), 0, 1)); Y.power.s.classList.toggle('low', s.net < 0);
     Y.store.v.innerHTML = `${fmt(s.storageFrac * 100)}<small> %</small>`; Y.store.s.style.setProperty('--f', s.storageFrac);
-    Y.water.v.innerHTML = `${fmt((s.waterRecycled / s.waterUse) * 100)}<small> % reused</small>`; Y.water.s.style.setProperty('--f', s.waterRecycled / s.waterUse);
-    Y.food.v.innerHTML = `${fmt(s.foodSelf * 100)}<small> % of need</small>`; Y.food.s.style.setProperty('--f', clamp(s.foodSelf / 2, 0, 1));
+    Y.water.v.innerHTML = `${fmt((s.waterRecycled / s.waterUse) * 100)}<small> ${T('% reused')}</small>`; Y.water.s.style.setProperty('--f', s.waterRecycled / s.waterUse);
+    Y.food.v.innerHTML = `${fmt(s.foodSelf * 100)}<small> ${T('% of need')}</small>`; Y.food.s.style.setProperty('--f', clamp(s.foodSelf / 2, 0, 1));
     const ro = lensCard.querySelector('.readout');
     if (ro) {
       const rows = {
@@ -346,7 +348,7 @@ export function createHud(app) {
         movement: [['Transveyor cabins', city.transit.pods.length, ''], ['Loops', 3, ''], ['Farthest ride to the dome', 1.5, 'km'], ['Runways at the airport', AIRPORT.runways, '']],
         cybernation: [['Belts monitored', BELTS.length, ''], ['Supply minus demand', s.net, 'MW'], ['Energy store', s.storageFrac * 100, '%']],
       }[ro.dataset.lens] || [];
-      ro.innerHTML = rows.map(([k, val, u]) => `<div><span>${k}</span><b>${fmt(val, val < 10 && val % 1 ? 1 : 0)} <small>${u}</small></b></div>`).join('') + '<p class="note">Model estimates. Fresco published no figures for the city.</p>';
+      ro.innerHTML = rows.map(([k, val, u]) => `<div><span>${T(k)}</span><b>${fmt(val, val < 10 && val % 1 ? 1 : 0)} <small>${T(u)}</small></b></div>`).join('') + `<p class="note">${T('Model estimates. Fresco published no figures for the city.')}</p>`;
     }
   }
   setLens(null);

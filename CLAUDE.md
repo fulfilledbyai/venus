@@ -10,7 +10,10 @@ Interactive three.js model of Fresco's circular city. Static site, Vite, no asse
 
 ## Where things are
 - `src/city/plan.js` is the single source of truth for geometry (belt radii, sectors, lakes).
-- `src/ui/content.js` holds all on-screen text; every quotation carries a source key.
+- `src/ui/content.en.js` holds all on-screen text; every quotation carries a source key. `content.ru.js` overlays Russian words onto it
+  (same keys, quotes in the same order) and `i18n.js` holds interface strings keyed by the English text. Add a string in both.
+- Two entry pages, `index.html` and `ru/index.html`, share the app; each has its own share tags. `node tools/og.mjs` re-renders
+  `public/og.jpg`, `og-ru.jpg` and the icon PNGs from the running dev server.
 - `src/sim/metabolism.js` holds every modelling assumption in `ASSUMPTIONS`; `docs/MODEL.md` must match it.
 - `research/01..05` are the source notes (verification tags on each claim).
 

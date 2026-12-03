@@ -7,7 +7,12 @@ import '@fontsource/ibm-plex-mono/400.css';
 import '@fontsource/ibm-plex-mono/500.css';
 import '@fontsource/instrument-serif/400.css';
 import '@fontsource/instrument-serif/400-italic.css';
+import '@fontsource/unbounded/cyrillic-300.css';
+import '@fontsource/unbounded/cyrillic-400.css';
+import '@fontsource/cormorant-garamond/cyrillic-500.css';
+import '@fontsource/cormorant-garamond/cyrillic-500-italic.css';
 import './ui/styles.css';
+import { T, LANG } from './ui/i18n.js';
 import { createRenderer } from './engine/renderer.js';
 import { SkySystem } from './engine/sky.js';
 import { CameraRig } from './engine/camera.js';
@@ -25,6 +30,9 @@ import { lerp, easeInOut } from './engine/util.js';
 
 const params = new URLSearchParams(location.search);
 const canvas = document.getElementById('scene');
+document.documentElement.lang = LANG;
+document.title = T('Venus — an interactive model of Jacque Fresco’s design');
+document.getElementById('boot').textContent = T('Generating the city…');
 
 function boot() {
   const scene = new THREE.Scene();
