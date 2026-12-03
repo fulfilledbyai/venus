@@ -163,8 +163,11 @@ body.walking #scene { cursor: crosshair !important; }
 .foot span { font-size: 11px; color: rgba(255, 255, 255, 0.62); text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6); }
 
 /* ---------- language ---------- */
-.foot .lang { margin-right: auto; margin-left: 8px; padding: 7px 14px; border-radius: 999px; font-size: 12px; color: var(--dim); background: var(--panel); border: 1px solid var(--line); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
-.foot .lang:hover { color: var(--text); }
+.foot .lang { margin-left: 8px; padding: 7px 14px; border-radius: 999px; font-size: 12px; color: var(--dim); background: var(--panel); border: 1px solid var(--line); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+.foot .lang:hover, .foot .gh:hover { color: var(--text); }
+.foot .gh { margin-right: auto; margin-left: 8px; display: inline-flex; align-items: center; gap: 7px; padding: 7px 14px; border-radius: 999px; font-size: 12px; color: var(--dim); text-decoration: none; background: var(--panel); border: 1px solid var(--line); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+.foot .gh .stars { font: 500 11.5px/1 var(--mono); color: var(--amber); font-weight: 500; }
+.foot .gh span { font-size: 12px; color: inherit; text-shadow: none; }
 /* Cyrillic falls back to Unbounded (wide) and Cormorant Garamond (small on the body), so retune both */
 html[lang="ru"] { --display-track: 0.06em; }
 html[lang="ru"] .brand h1, html[lang="ru"] .yl, html[lang="ru"] .lens b, html[lang="ru"] .card h3, html[lang="ru"] .card h4, html[lang="ru"] .tag,
@@ -228,7 +231,7 @@ kbd { font: 500 11px/1 var(--mono); padding: 2px 6px; border: 1px solid var(--li
   .label.belt { display: none; }
   body:not(.touring) .tourbar { bottom: 100px; left: 8px; right: 8px; justify-content: center; }
   .tourbar { gap: 6px; } .tourbar .start { padding: 10px 12px; } .tourbar .start span { font-size: 9.5px; letter-spacing: 0.12em; }
-  .foot .about { padding: 7px 10px; font-size: 11px; }
+  .foot .about { padding: 7px 10px; font-size: 11px; } .foot .lang, .foot .gh { padding: 7px 10px; font-size: 11px; margin-left: 6px; } .foot .gh span { display: none; }
   .walkbar { bottom: 48px; padding: 10px 12px; gap: 8px 10px; border-radius: 16px; width: calc(100% - 16px); max-width: none; justify-content: space-between; }
   .walkbar .where i, .walkbar .hint { display: none; }
   .walkbar .places { order: 4; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; width: 100%; justify-content: flex-start; } .walkbar .places button { flex: none; }

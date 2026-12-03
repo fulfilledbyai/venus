@@ -50,6 +50,7 @@ const RU = {
   'Drag to orbit · scroll to zoom · right-drag to pan · click anything to read about it ·': 'Тяните, чтобы вращать · колесо приближает · правая кнопка сдвигает · щёлкните по чему угодно, чтобы прочитать ·',
   'lenses ·': 'слои ·', 'pause time ·': 'пауза ·', 'tour ·': 'экскурсия ·', 'walk at street level': 'прогулка по улицам',
   Maglev: 'Маглев',
+  'Source code on GitHub': 'Исходный код на GitHub', stars: 'звёзд',
   MW: 'МВт', '% reused': '% повторно', '% of need': '% потребности',
   'Sun (fields + buildings)': 'Солнце (поля и здания)', Wind: 'Ветер', 'Heat concentrators': 'Концентраторы тепла', Geothermal: 'Геотермальная', 'City demand': 'Спрос города',
   'Household use': 'Бытовое потребление', 'Recovered by the waterway': 'Возвращает канал', Irrigation: 'Орошение',
