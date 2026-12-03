@@ -32,7 +32,7 @@ Interactive three.js model of Fresco's circular city. Static site, Vite, no asse
 - The airport sits at `AIRPORT` in plan.js (level 5 m). `heightAt` grades the airfield flat; keep `AIRPORT.flatR` larger than the farthest runway end.
 
 ## Power saving
-- `main.js` drops to 15 fps (24 while the view drifts) after 20 s without input or camera movement. `?fullrate` turns this off;
+- `main.js` drops to 30 fps after 20 s without input or camera movement. `?fullrate` turns this off;
   use it when measuring frame rate. `tools/shots.mjs` measures within the first 20 s, so it is unaffected.
 
 ## Gotchas

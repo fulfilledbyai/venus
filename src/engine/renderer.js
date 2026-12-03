@@ -77,7 +77,9 @@ export function createRenderer(canvas, scene, camera, { quality = 'high' } = {})
     if (acc < 1.5) return;
     const fps = frames / acc; acc = 0; frames = 0;
     const before = dpr;
-    if (fps < 34 && dpr > 0.8) dpr = Math.max(0.8, dpr - 0.2);
+    // never go below one device pixel per CSS pixel on high quality: a slow frame beats a blurry one
+    const floor = quality === 'high' ? 1 : 0.8;
+    if (fps < 26 && dpr > floor) dpr = Math.max(floor, dpr - 0.2);
     else if (fps > 57 && dpr < Math.min(window.devicePixelRatio || 1, maxDpr)) dpr = Math.min(maxDpr, dpr + 0.1);
     if (dpr !== before) resize();
   }
