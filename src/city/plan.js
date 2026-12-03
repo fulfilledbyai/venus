@@ -118,7 +118,42 @@ export function boulevardDistance(r, a) {
 export const WORLD = {
   coastZ: 2700,                       // shoreline lies to the south (+Z)
   seaCity: { x: 1750, z: 4550 },
-  airport: { x: -3900, z: -500 },
-  towers:  { x: 3350, z: -2150 },
+  airport: { x: 4300, z: -300 },      // on the flat plain east of the city
   maglevStation: { angle: 0 },        // east end of boulevard 0, on the energy perimeter
 };
+
+// The airport. Fresco's text gives the scheme (a central terminal dome, runways "in a radial
+// configuration" so aircraft can always take off into the wind); his model shows the runways
+// leaving a ring taxiway at a slant, like a pinwheel. Every dimension below is ours.
+export const AIRPORT = {
+  x: WORLD.airport.x, z: WORLD.airport.z,
+  y: 5,                 // graded level (m)
+  flatR: 1800, blend: 520,
+  canopyR: 124, canopyH: 46,
+  apronR: 300,
+  ring: [372, 432],     // ring taxiway
+  runways: 8, runwayLen: 1350, runwayW: 46,
+  startR: 402,          // runways leave the ring here...
+  skew: THREE_DEG(55),  // ...turned this far from the radial
+  windFrom: THREE_DEG(20), // prevailing wind blows from this bearing (plan angle), so aircraft head into it
+};
+function THREE_DEG(d) { return (d * Math.PI) / 180; }
+/** Runway k in world coordinates: start on the ring, unit direction, end. */
+export function runway(k) {
+  const th = (k * TAU) / AIRPORT.runways, h = th + AIRPORT.skew;
+  const sx = AIRPORT.x + Math.cos(th) * AIRPORT.startR, sz = AIRPORT.z - Math.sin(th) * AIRPORT.startR;
+  const dx = Math.cos(h), dz = -Math.sin(h);
+  return { sx, sz, dx, dz, heading: h, ex: sx + dx * AIRPORT.runwayLen, ez: sz + dz * AIRPORT.runwayLen };
+}
+/** Distance (m) from a world point to the nearest paved airport surface; large when far away. */
+export function airportPavedDistance(x, z) {
+  const d = Math.hypot(x - AIRPORT.x, z - AIRPORT.z);
+  if (d > AIRPORT.flatR + 400) return d - AIRPORT.flatR;
+  let best = d - AIRPORT.ring[1];
+  for (let k = 0; k < AIRPORT.runways; k++) {
+    const R = runway(k);
+    const t = Math.min(AIRPORT.runwayLen, Math.max(0, (x - R.sx) * R.dx + (z - R.sz) * R.dz));
+    best = Math.min(best, Math.hypot(x - R.sx - R.dx * t, z - R.sz - R.dz * t) - AIRPORT.runwayW / 2);
+  }
+  return best;
+}

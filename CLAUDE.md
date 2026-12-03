@@ -5,7 +5,8 @@ Interactive three.js model of Fresco's circular city. Static site, Vite, no asse
 ## Commands
 - `npm run dev` (port 5173), `npm run build` → `dist/` (relative base, host anywhere)
 - Screenshots for visual QA: `node tools/shots.mjs <name> "<query>" ...` with the dev server running.
-  Env: `SHOT_DIR`, `W`, `H`, `WAIT` (ms), `EVAL` (JS run before the shot). Queries: `skip`, `hour=`, `view=x,y,z,dist,az,el`, `lens=`, `tour=`, `q=low|medium|high`.
+  Env: `SHOT_DIR`, `W`, `H`, `WAIT` (ms), `EVAL` (JS run before the shot). Queries: `skip`, `hour=`, `view=x,y,z,dist,az,el`, `lens=`, `tour=`, `q=low|medium|high`, `walk=x,z,yawDeg,pitchDeg`.
+- `node tools/walktest.mjs` drives the walking camera (walk, run into the dome, teleport, leave) and prints positions.
 
 ## Where things are
 - `src/city/plan.js` is the single source of truth for geometry (belt radii, sectors, lakes).
@@ -19,6 +20,11 @@ Interactive three.js model of Fresco's circular city. Static site, Vite, no asse
 - No Venus Project assets, logo or product naming. It is "Circular City", an unofficial tribute.
 - Not published anywhere yet. The Venus Project's terms reserve all rights and they have issued a takedown
   against a fan-made circular-city video before, so ask them first: `docs/LETTER-TO-THE-VENUS-PROJECT.md`.
+
+## Walking camera
+- `src/engine/walk.js` owns the camera while `walk.active`; `main.js` then skips `rig.update`. It sets near 0.4 / fov 62 and restores both on exit.
+- `src/city/ground.js` is the only place that knows what is walkable or solid. New buildings need a circle there or people walk through them.
+- The airport sits at `AIRPORT` in plan.js (level 5 m). `heightAt` grades the airfield flat; keep `AIRPORT.flatR` larger than the farthest runway end.
 
 ## Gotchas
 - three is pinned to 0.187 (postprocessing 6.39 requires < 0.188). `PCFSoftShadowMap` and `Clock` are gone in r187.

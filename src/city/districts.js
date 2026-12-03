@@ -248,6 +248,7 @@ function buildHouses(group, features, occupied) {
     return false;
   });
   group.userData.houseCount = patios.length;
+  group.userData.houses = patios; // [r, a, patio radius] for the walking camera's collisions
 }
 
 function mergeLathe(list) {

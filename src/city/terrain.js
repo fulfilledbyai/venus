@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { TAU, clamp, lerp, smooth, fbm, noise2 } from '../engine/util.js';
 import {
-  BELTS, CITY_R, FLAT_R, SEA_LEVEL, SECTOR, WORLD, waterDepthAt, beltAt, boulevardDistance, BOULEVARD, CORE,
+  BELTS, CITY_R, FLAT_R, SEA_LEVEL, SECTOR, WORLD, waterDepthAt, beltAt, boulevardDistance, BOULEVARD, CORE, AIRPORT,
 } from './plan.js';
 
 /** Height of the natural landscape (before the city is graded flat). */
@@ -27,6 +27,9 @@ export function heightAt(x, z) {
   const wild = wildHeight(x, z);
   const k = smooth(FLAT_R, FLAT_R + 900, d);
   let h = lerp(0, wild, k);
+  // the airfield is graded level too
+  const da = Math.hypot(x - AIRPORT.x, z - AIRPORT.z);
+  if (da < AIRPORT.flatR + AIRPORT.blend) h = lerp(AIRPORT.y, h, smooth(AIRPORT.flatR, AIRPORT.flatR + AIRPORT.blend, da));
   if (d < FLAT_R) {
     const a = (Math.atan2(-z, x) + TAU) % TAU;
     const w = waterDepthAt(d, a);
@@ -78,6 +81,9 @@ function groundColor(x, z, h, out) {
   const wh = d < FLAT_R + 900 ? wildHeight(x, z) : h;
   if (wh < 3.5) out.lerp(PAL.sand, smooth(3.5, 0.8, wh));
   if (h < SEA_LEVEL) out.copy(PAL.sand).lerp(PAL.seabed, smooth(SEA_LEVEL, SEA_LEVEL - 14, h));
+  // mown grass on the airfield
+  const da = Math.hypot(x - AIRPORT.x, z - AIRPORT.z);
+  if (da < AIRPORT.flatR + AIRPORT.blend) out.lerp(new THREE.Color().copy(PAL.lawn2).lerp(PAL.meadow, 0.35 + n2 * 0.2), smooth(AIRPORT.flatR + AIRPORT.blend, AIRPORT.flatR - 100, da));
   const blend = smooth(FLAT_R, FLAT_R + 260, d);
   if (blend < 1) { const t = new THREE.Color().copy(PAL.meadow).lerp(PAL.forest, n * 0.6); out.lerpColors(t, out.clone(), blend); }
   return 0;

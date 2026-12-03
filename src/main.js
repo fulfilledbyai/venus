@@ -11,6 +11,9 @@ import './ui/styles.css';
 import { createRenderer } from './engine/renderer.js';
 import { SkySystem } from './engine/sky.js';
 import { CameraRig } from './engine/camera.js';
+import { Walker } from './engine/walk.js';
+import { createGround } from './city/ground.js';
+import { buildPeople } from './city/people.js';
 import { createHighlight } from './engine/highlight.js';
 import { shared } from './city/materials.js';
 import { buildCity } from './city/index.js';
@@ -35,7 +38,11 @@ function boot() {
   const towers = city.features.filter((f) => f.kind === 'tower');
   const sim = new Metabolism({ houses: city.houseCount, towers: towers.length, towerHeights: towers.map((t) => t.pos[1] / 0.55) });
 
-  const app = { scene, camera, sky, rig, city, flows, sim, gfx, canvas, highlight, shared };
+  const ground = createGround({ houses: city.houses, features: city.features, trunks: city.veg.userData.trunks });
+  const walk = new Walker(camera, canvas, ground);
+  const people = buildPeople(city.root, ground);
+  let nightLift = 1;
+  const app = { scene, camera, sky, rig, walk, city, flows, sim, gfx, canvas, highlight, shared };
   // construction reveal: structures appear ring by ring from the centre outward
   let build = null;
   shared.uBuild.value = 0;
@@ -56,6 +63,7 @@ function boot() {
   if (params.has('view')) { const [x, y, z, dist, az, el] = params.get('view').split(',').map(Number); rig.jump({ t: [x, y, z], dist, az, el }); }
   if (params.has('lens')) hud.setLens(params.get('lens'));
   if (params.has('tour')) hud.goTour(+params.get('tour'));
+  if (params.has('walk')) { const [x, z, yaw = 0, pitch = 0] = params.get('walk').split(',').map(Number); hud.start(true); hud.state.playing = !params.has('hour'); hud.startWalk({ at: [x, z], yaw: THREE.MathUtils.degToRad(yaw), pitch: THREE.MathUtils.degToRad(pitch) }, true); }
 
   const timer = new THREE.Timer();
   let frame = 0, lastHour = sky.hour;
@@ -74,14 +82,19 @@ function boot() {
     let dh = sky.hour - lastHour; if (dh < -12) dh += 24; if (dh > 12) dh -= 24; lastHour = sky.hour;
     sim.step(sky.hour, Math.min(Math.abs(dh), 0.5), Math.max(0, sky.sunDir.y));
     shared.uNight.value = sky.nightFactor;
-    rig.update(dt);
+    if (walk.active) walk.update(dt); else rig.update(dt);
     city.update(dt, { sky, camera });
+    people.update(dt, shared.uTime.value);
+    // on foot the night needs more fill light than it does from the air
+    nightLift += ((walk.active ? 1 + 5 * sky.nightFactor : 1) - nightLift) * Math.min(1, dt * 2);
+    sky.hemi.intensity = lerp(0.2, 0.55, sky.dayFactor) * nightLift;
+    scene.environmentIntensity = lerp(0.5, 1.0, sky.dayFactor) * nightLift;
     const lens = flows.update(dt);
     highlight.update(dt);
     gfx.setMute(lens * 0.78);
     gfx.bloom.luminanceMaterial.threshold = lerp(3.2, 0.85, Math.max(sky.nightFactor, lens * 0.75));
     gfx.bloom.intensity = lerp(0.55, 1.25, Math.max(sky.nightFactor, lens * 0.6));
-    sky.update(dt, camera, rig.target, rig.distance * 0.75);
+    sky.update(dt, camera, walk.active ? walk.pos : rig.target, walk.active ? 200 : rig.distance * 0.75);
     gfx.render(dt);
     gfx.adapt(dt);
     if (++frame === 8) { window.__ready = true; document.body.classList.add('ready'); }

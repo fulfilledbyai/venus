@@ -12,7 +12,7 @@ const M = new THREE.Matrix4(), M2 = new THREE.Matrix4();
 const LOOP_Y = 9.2;
 
 /** White cabin with a dark glazed band; interior glows at night. Long axis = local Z. */
-function podMaterial(band = [0.18, 0.72], halfH = 1.3) {
+export function podMaterial(band = [0.18, 0.72], halfH = 1.3) {
   const m = new THREE.MeshStandardMaterial({ color: COLORS.shell, roughness: 0.3, metalness: 0.05 });
   m.userData.uniforms = { uBand: { value: new THREE.Vector2(...band) }, uHalfH: { value: halfH } };
   m.userData.key = `pod:${band}:${halfH}`;
@@ -30,7 +30,7 @@ function podMaterial(band = [0.18, 0.72], halfH = 1.3) {
 }
 
 /** Polyline path with arc-length sampling. */
-class Path {
+export class Path {
   constructor(points) {
     this.p = points; this.len = [0];
     for (let i = 1; i < points.length; i++) this.len.push(this.len[i - 1] + points[i].distanceTo(points[i - 1]));
@@ -48,7 +48,7 @@ class Path {
 }
 const _p = new THREE.Vector3(), _t = new THREE.Vector3(), _up = new THREE.Vector3(0, 1, 0), _q = new THREE.Quaternion(), _s = new THREE.Vector3(1, 1, 1), _x = new THREE.Vector3(), _y = new THREE.Vector3(), _mb = new THREE.Matrix4();
 /** Orient local +Z along the path tangent, with optional lateral offset. */
-function pathMatrix(path, s, lateral = 0, lift = 0, out = M, reverse = false) {
+export function pathMatrix(path, s, lateral = 0, lift = 0, out = M, reverse = false) {
   path.at(s, _p, _t);
   if (reverse) _t.negate();
   _x.crossVectors(_up, _t).normalize(); _y.crossVectors(_t, _x);
@@ -58,7 +58,7 @@ function pathMatrix(path, s, lateral = 0, lift = 0, out = M, reverse = false) {
   return out.compose(_p, _q, _s);
 }
 
-function ribbon(path, profile, s0 = 0, s1 = null, step = 12) {
+export function ribbon(path, profile, s0 = 0, s1 = null, step = 12) {
   // sweep a closed (x, y) profile along the path
   s1 = s1 ?? path.total;
   const n = Math.max(2, Math.ceil((s1 - s0) / step)), m = profile.length;

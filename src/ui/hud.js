@@ -1,7 +1,7 @@
 // The interface: intro, lens rail, live metabolism bar, entity panel, guided tour, clock, labels.
 import * as THREE from 'three';
 import { ENTITIES, BELT_TO_ENTITY, LENSES, TOUR, SOURCES, ABOUT } from './content.js';
-import { BELTS, beltAt, SECTOR, SECTORS, CIVIC, sectorMid, CITY_R, WORLD } from '../city/plan.js';
+import { BELTS, beltAt, SECTOR, SECTORS, CIVIC, sectorMid, CITY_R, WORLD, AIRPORT, airportPavedDistance } from '../city/plan.js';
 import { LENS_COLORS } from '../city/flows.js';
 import { TAU, clamp } from '../engine/util.js';
 
@@ -90,16 +90,19 @@ export function createHud(app) {
   // ---------------------------------------------------------------- tour
   const tourBar = h('section', 'tourbar');
   tourBar.innerHTML = `<button class="start"><span>Take the tour</span><i>${TOUR.length} stops · 5 min</i></button>
+<button class="start walk"><span>Walk the city</span><i>street level</i></button>
     <div class="stage"><div class="step"></div><h2></h2><p class="t"></p><div class="q"></div>
     <div class="nav"><button class="prev" aria-label="Previous stop">←</button><div class="dots"></div><button class="next">Next →</button><button class="exit">Explore freely</button></div></div>`;
   ui.append(tourBar);
   const dots = tourBar.querySelector('.dots');
   TOUR.forEach((_, i) => { const d = h('button', 'dot'); d.setAttribute('aria-label', `Stop ${i + 1}`); d.addEventListener('click', () => goTour(i)); dots.append(d); });
   tourBar.querySelector('.start').addEventListener('click', () => goTour(0));
+  tourBar.querySelector('.walk').addEventListener('click', () => startWalk());
   tourBar.querySelector('.prev').addEventListener('click', () => goTour(Math.max(0, state.tour - 1)));
   tourBar.querySelector('.next').addEventListener('click', () => (state.tour >= TOUR.length - 1 ? endTour() : goTour(state.tour + 1)));
   tourBar.querySelector('.exit').addEventListener('click', endTour);
   function goTour(i) {
+    endWalk(true);
     const c = TOUR[i]; state.tour = i;
     hideEntity();
     document.body.classList.add('touring');
@@ -121,13 +124,75 @@ export function createHud(app) {
     if (state.lens) setLens(state.lens);
   }
 
+  // ---------------------------------------------------------------- walking
+  const walk = app.walk;
+  const S = WORLD.seaCity, pol = (r, deg) => [Math.cos(deg * Math.PI / 180) * r, -Math.sin(deg * Math.PI / 180) * r];
+  const PLACES = [
+    { name: 'Central dome', at: [176, 0], look: [0, 0] },
+    { name: 'Homes', at: pol(602, 20), look: pol(668, 23) },
+    { name: 'Towers', at: pol(772, 27), look: pol(850, 34.65) },
+    { name: 'Waterway', at: pol(1246, 45), look: pol(1277, 58) },
+    { name: 'Airport', at: [AIRPORT.x - 262, AIRPORT.z + 70], look: [AIRPORT.x, AIRPORT.z] },
+    { name: 'Sea city', at: [S.x - 102, S.z - 100], look: [S.x, S.z] },
+  ];
+  const walkBar = h('section', 'walkbar');
+  walkBar.innerHTML = `<div class="where"><b></b><i></i></div>
+    <div class="places">${PLACES.map((p, i) => `<button data-i="${i}">${p.name}</button>`).join('')}</div>
+    <p class="hint"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move · drag to look · <kbd>Shift</kbd> run · click a building to read about it</p>
+    <button class="leave">Back to the air</button>`;
+  ui.append(walkBar);
+  const stick = h('div', 'stick', '<i></i>');
+  ui.append(stick);
+  const whereB = walkBar.querySelector('.where b'), whereI = walkBar.querySelector('.where i');
+  walkBar.querySelectorAll('.places button').forEach((b) => b.addEventListener('click', () => startWalk(PLACES[+b.dataset.i])));
+  walkBar.querySelector('.leave').addEventListener('click', () => endWalk());
+  { // touch joystick
+    let id = null; const knob = stick.firstChild;
+    const set = (e) => { const r = stick.getBoundingClientRect(); let x = (e.clientX - r.left) / r.width * 2 - 1, y = (e.clientY - r.top) / r.height * 2 - 1; const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } walk.stick.set(x, -y); knob.style.transform = `translate(${x * 34}px, ${y * 34}px)`; };
+    stick.addEventListener('pointerdown', (e) => { id = e.pointerId; stick.setPointerCapture(id); set(e); });
+    stick.addEventListener('pointermove', (e) => { if (e.pointerId === id) set(e); });
+    const up = (e) => { if (e.pointerId === id) { id = null; walk.stick.set(0, 0); knob.style.transform = ''; } };
+    stick.addEventListener('pointerup', up); stick.addEventListener('pointercancel', up);
+  }
+  /** Drop to street level: at a named place, or below wherever the camera is looking. */
+  function startWalk(place = null, instant = false) {
+    endTour(); hideEntity(); setLens(null);
+    let x, z, yaw, pitch = 0;
+    if (place) {
+      [x, z] = place.at;
+      yaw = place.look ? Math.atan2(-(place.look[0] - x), -(place.look[1] - z)) : place.yaw || 0;
+      pitch = place.pitch || 0;
+    } else if (rig.distance < 1500) {
+      const d = camera.getWorldDirection(v); x = rig.target.x; z = rig.target.z; yaw = Math.atan2(-d.x, -d.z);
+    } else { [x, z] = PLACES[0].at; yaw = Math.PI / 2; }
+    rig.flight = null; rig.drift = 0; rig.controls.enabled = false;
+    walk.enter(x, z, yaw, { instant: instant || walk.active, pitch });
+    document.body.classList.add('walking');
+  }
+  function endWalk(quiet = false) {
+    const p = walk.exit(); if (!p) return;
+    document.body.classList.remove('walking');
+    rig.controls.enabled = true;
+    const fx = -Math.sin(p.yaw), fz = -Math.cos(p.yaw);
+    rig.controls.target.set(p.x + fx * 30, p.y, p.z + fz * 30);
+    if (!quiet) rig.flyTo({ t: [p.x, 0, p.z], dist: 520, az: THREE.MathUtils.radToDeg(Math.atan2(-Math.cos(p.yaw), Math.sin(p.yaw))), el: 24 }, 2.4);
+  }
+  function whereAmI() {
+    const p = walk.pos, r = Math.hypot(p.x, p.z);
+    if (Math.hypot(p.x - S.x, p.z - S.z) < 320) return ['City in the Sea', 'on the ring deck'];
+    if (Math.hypot(p.x - AIRPORT.x, p.z - AIRPORT.z) < AIRPORT.flatR) return ['Airport', airportPavedDistance(p.x, p.z) < 0 ? 'on the apron and runways' : 'on the airfield'];
+    const b = beltAt(r); if (!b) return ['Open land', `${fmt(r / 1000, 1)} km from the dome`];
+    const a = (Math.atan2(-p.z, p.x) + TAU) % TAU;
+    return [b.name, `sector ${Math.floor(a / SECTOR) + 1} of ${SECTORS} · ${fmt(r)} m from the centre`];
+  }
+
   // ---------------------------------------------------------------- about
   const foot = h('footer', 'foot', `<button class="about">About &amp; sources</button><span>Unofficial tribute · not affiliated with The Venus Project</span>`);
   ui.append(foot);
   const modal = h('div', 'modal');
   modal.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-label="About"><button class="close" aria-label="Close">×</button><h2>${ABOUT.title}</h2>${ABOUT.paragraphs.map((p) => `<p>${esc(p)}</p>`).join('')}
     <h4>Sources quoted</h4><ul>${Object.values(SOURCES).map((s) => `<li>${esc(s.label)}</li>`).join('')}</ul>
-    <h4>Controls</h4><p class="keys">Drag to orbit · scroll to zoom · right-drag to pan · click anything to read about it · <kbd>1</kbd>–<kbd>6</kbd> lenses · <kbd>Space</kbd> pause time · <kbd>T</kbd> tour</p>
+    <h4>Controls</h4><p class="keys">Drag to orbit · scroll to zoom · right-drag to pan · click anything to read about it · <kbd>1</kbd>–<kbd>6</kbd> lenses · <kbd>Space</kbd> pause time · <kbd>T</kbd> tour · <kbd>G</kbd> walk at street level</p>
     <p class="disc">${esc(ABOUT.disclaimer)}</p></div>`;
   ui.append(modal);
   foot.querySelector('.about').addEventListener('click', () => modal.classList.add('show'));
@@ -144,6 +209,7 @@ export function createHud(app) {
     if (f.kind === 'core') addLabel(f.name, [0, 118, 0], 250, 6500, 'major');
     else if (f.kind === 'civic') addLabel(f.name, [f.pos[0], 52, f.pos[2]], 120, 1300);
     else if (f.kind === 'seacity') addLabel(f.name, [f.pos[0], 170, f.pos[2]], 300, 9000, 'major');
+    else if (f.kind === 'airport') addLabel(f.name, [f.pos[0], 110, f.pos[2]], 300, 9000, 'major');
     else if (f.kind === 'maglev') addLabel('Maglev', [f.pos[0], 40, f.pos[2]], 300, 3200);
     else if (f.kind.startsWith('energy-')) addLabel(f.name, [f.pos[0], f.kind === 'energy-wind' ? 110 : 40, f.pos[2]], 300, 2600);
   }
@@ -152,10 +218,10 @@ export function createHud(app) {
   labels.forEach((L) => { L.w = L.el.textContent.length * (L.el.classList.contains('major') ? 10.5 : 8.6) + 16; L.pri = L.el.classList.contains('major') ? 0 : L.el.classList.contains('belt') ? 2 : 1; });
   labels.sort((a, b) => a.pri - b.pri);
   function updateLabels() {
-    const dist = rig.distance, w = innerWidth, hh = innerHeight;
+    const walking = walk.active, dist = walking ? 500 : rig.distance, w = innerWidth, hh = innerHeight;
     placed.length = 0;
     for (const L of labels) {
-      let show = dist > L.min && dist < L.max && state.started;
+      let show = dist > L.min && dist < L.max && state.started && !(walking && camera.position.distanceTo(L.pos) > (L.pri === 0 ? 3000 : 280));
       if (show) {
         v.copy(L.pos).project(camera);
         const x = (v.x + 1) / 2 * w, y = (1 - v.y) / 2 * hh;
@@ -170,7 +236,7 @@ export function createHud(app) {
 
   // ---------------------------------------------------------------- picking
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), ground = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), hit = new THREE.Vector3(), sph = new THREE.Sphere();
-  const solids = city.features.filter((f) => ['core', 'civic', 'tower', 'seacity', 'maglev'].includes(f.kind));
+  const solids = city.features.filter((f) => ['core', 'civic', 'tower', 'seacity', 'maglev', 'airport'].includes(f.kind));
   function pick(ev) {
     ndc.set((ev.clientX / innerWidth) * 2 - 1, -(ev.clientY / innerHeight) * 2 + 1);
     ray.setFromCamera(ndc, camera);
@@ -185,6 +251,7 @@ export function createHud(app) {
     const r = Math.hypot(hit.x, hit.z), a = (Math.atan2(-hit.z, hit.x) + TAU) % TAU;
     const dxs = hit.x - WORLD.seaCity.x, dzs = hit.z - WORLD.seaCity.z;
     if (dxs * dxs + dzs * dzs < 430 * 430) { const f = city.features.find((x) => x.kind === 'seacity'); return { key: 'seacity', feature: f, shape: { circle: [f.pos[0], f.pos[2], 420] } }; }
+    if (airportPavedDistance(hit.x, hit.z) < 60) { const f = city.features.find((x) => x.kind === 'airport'); return { key: 'airport', feature: f, shape: { circle: [AIRPORT.x, AIRPORT.z, AIRPORT.ring[1] + 20] } }; }
     const b = beltAt(r); if (!b) return null;
     const k = Math.floor(a / SECTOR);
     const kb = Math.round(a / SECTOR), dB = Math.abs(a - kb * SECTOR) * r;
@@ -207,6 +274,7 @@ export function createHud(app) {
     endTour();
     showEntity(p.key, p.feature);
     app.highlight.set('select', p.shape);
+    if (walk.active) return;
     const f = p.feature;
     if (f && f.view) rig.flyTo(f.view, 2.2, { drift: 0.02 });
     else if (f) rig.flyTo({ t: [f.pos[0], 0, f.pos[2]], dist: clamp(f.radius * 4.2, 420, 1500), az: THREE.MathUtils.radToDeg(Math.atan2(-f.pos[2], f.pos[0])) + 205, el: 26 }, 2.2, { drift: 0.015 });
@@ -224,7 +292,9 @@ export function createHud(app) {
 
   addEventListener('keydown', (e) => {
     if (e.target.tagName === 'INPUT' && e.key !== 'Escape') return;
-    if (e.key === 'Escape') { modal.classList.remove('show'); hideEntity(); endTour(); }
+    if (e.key === 'Escape') { if (modal.classList.contains('show') || state.entity) { modal.classList.remove('show'); hideEntity(); } else if (walk.active) endWalk(); endTour(); }
+    else if (e.key === 'g' || e.key === 'G') { if (walk.active) endWalk(); else if (state.started) startWalk(); }
+    else if (walk.active && e.key !== ' ') return;
     else if (e.key === ' ') { e.preventDefault(); setPlaying(!state.playing); }
     else if (e.key === 't' || e.key === 'T') goTour(state.tour < 0 ? 0 : state.tour);
     else if (e.key === 'ArrowRight' && state.tour >= 0) tourBar.querySelector('.next').click();
@@ -256,6 +326,7 @@ export function createHud(app) {
     } else if (state.playing && state.started) sky.setHour(sky.hour + dt / 60); // one simulated minute per second
     updateLabels();
     acc += dt; if (acc < 0.25) return; acc = 0;
+    if (walk.active) { const [a, b] = whereAmI(); whereB.textContent = a; whereI.textContent = b; }
     const hr = sky.hour, hh = Math.floor(hr), mm = Math.floor((hr - hh) * 60);
     timeEl.textContent = `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
     if (document.activeElement !== slider) slider.value = hr;
@@ -272,12 +343,12 @@ export function createHud(app) {
         energy: [['Sun (fields + buildings)', s.pv, 'MW'], ['Wind', s.wind, 'MW'], ['Heat concentrators', s.conc, 'MW'], ['Geothermal', s.geo, 'MW'], ['City demand', s.demand, 'MW']],
         water: [['Household use', s.waterUse, 'm³/day'], ['Recovered by the waterway', s.waterRecycled, 'm³/day'], ['Irrigation', s.irrigation, 'm³/day']],
         food: [['Glass vaults', s.hydroHa, 'ha'], ['Open fields', s.fieldHa, 'ha'], ['Harvest', s.foodTonnesDay, 't/day']],
-        movement: [['Transveyor cabins', city.transit.pods.length, ''], ['Loops', 3, ''], ['Farthest ride to the dome', 1.5, 'km']],
+        movement: [['Transveyor cabins', city.transit.pods.length, ''], ['Loops', 3, ''], ['Farthest ride to the dome', 1.5, 'km'], ['Runways at the airport', AIRPORT.runways, '']],
         cybernation: [['Belts monitored', BELTS.length, ''], ['Supply minus demand', s.net, 'MW'], ['Energy store', s.storageFrac * 100, '%']],
       }[ro.dataset.lens] || [];
       ro.innerHTML = rows.map(([k, val, u]) => `<div><span>${k}</span><b>${fmt(val, val < 10 && val % 1 ? 1 : 0)} <small>${u}</small></b></div>`).join('') + '<p class="note">Model estimates. Fresco published no figures for the city.</p>';
     }
   }
   setLens(null);
-  return { update, start, state, goTour, setLens, showEntity };
+  return { update, start, state, goTour, setLens, showEntity, startWalk, endWalk };
 }

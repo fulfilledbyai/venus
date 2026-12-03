@@ -42,6 +42,7 @@ Fresco and The Venus Project published at least four slightly different belt ord
 | Indoor agriculture | "Enclosed, transparent buildings" | Radial glass vaults 76 m long; pink grow-lights at night |
 | Waterway | Irrigation and filtration; planted | 55 m wide |
 | Energy | Wind, photovoltaic, heat concentrators, geothermal | Two sectors each; ratings in `docs/MODEL.md` |
+| Airport | Central dome holding terminals, maintenance, service centers and hotels; runways “in a radial configuration” for taking off into the wind; emergency stations at the runway edges; passengers arrive by underground conveyor (*Designing the Future*). His model shows an eight-pointed scalloped canopy, a ring taxiway and runways leaving it at a slant | 250 m canopy, eight 1,350 m runways turned 55° from the radial, a site 4.3 km east of the dome, delta-wing aircraft, wind from the east-north-east. A maglev shuttle on a short viaduct stands in for the underground conveyors |
 | City in the sea | Platforms up to three-quarters of a mile across; columns 20 ft wide reaching 150 ft down; mariculture | Layout: ring platform, lagoon, glass dome, three farm discs |
 
 Fresco's forms were surfaces of revolution: domes, saucers, lenses and cylinders. Nearly every building here is a lathe profile or an arc sweep for that reason.
@@ -52,6 +53,14 @@ Fresco's forms were surfaces of revolution: domes, saucers, lenses and cylinders
 - **Maglev.** The station beneath the dome is from *Future by Design*. Fresco's detachable passenger compartments are not modelled; our trains slow under the dome.
 - **VTOL.** Fresco described a wingless lifting body with three turbines in line. The proportions are ours.
 - **Not modelled:** underground freight tunnels. Fresco describes a utility and recycling layer under the roadways, but dedicated freight tunnels come from narration in *Zeitgeist: Moving Forward*, not from him.
+
+## 3a. Walking
+
+The street-level camera is ours; Fresco specified nothing of the kind. Three choices are worth knowing.
+
+- **Speed.** A person walks at about 1.4 m/s, which would take 35 minutes to cross the city. The camera moves at 5.5 m/s, and 22 m/s with Shift.
+- **Collisions.** Buildings are approximated by circles and ring segments, which fits shells of revolution. Culture pavilions, greenhouse vaults, transit pylons and the tower buttresses are not solid.
+- **People.** About 720 figures stroll the promenades, the apron and the sea deck. They are scenery and are not connected to the 18,500 residents in the model.
 
 ## 4. Things we deliberately did not claim
 

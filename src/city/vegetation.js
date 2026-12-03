@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { TAU, makeRng, fbm, noise2, clamp, smooth } from '../engine/util.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { SECTORS, SECTOR, BELTS, beltAt, waterDepthAt, boulevardDistance, CITY_R, FLAT_R, SEED, SEA_LEVEL, CORE, CIVIC, sectorMid, LOOPS } from './plan.js';
+import { SECTORS, SECTOR, BELTS, beltAt, waterDepthAt, boulevardDistance, CITY_R, FLAT_R, SEED, SEA_LEVEL, CORE, CIVIC, sectorMid, LOOPS, AIRPORT, airportPavedDistance } from './plan.js';
 import { heightAt } from './terrain.js';
 import { shared } from './materials.js';
 
@@ -78,10 +78,12 @@ export function buildVegetation(root, occupied, extra = []) {
   const lists = { broadleaf: [], round: [], palm: [], conifer: [], wild: [] };
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), s = new THREE.Vector3(), p = new THREE.Vector3();
   const tint = new THREE.Color();
+  const trunks = []; // [x, z, radius] of every tree a walker could bump into
   const put = (type, x, z, scale, y = null) => {
     p.set(x, y === null ? heightAt(x, z) - 0.15 : y, z);
     q.setFromEuler(e.set(0, rng() * TAU, 0));
     scale *= 0.8;
+    if (type !== 'wild') trunks.push([x, z, (type === 'palm' ? 0.38 : 0.5) * scale]);
     s.set(scale, scale * rng.range(0.85, 1.2), scale);
     lists[type].push({ m: m.compose(p, q, s).clone(), c: tint.setHSL(0.28 + rng.range(-0.035, 0.03), 0, rng.range(0.82, 1.08)).clone() });
   };
@@ -140,6 +142,7 @@ export function buildVegetation(root, occupied, extra = []) {
     const x = Math.cos(a) * r, z = -Math.sin(a) * r;
     const h = heightAt(x, z);
     if (h < SEA_LEVEL + 2.2 || h > 330) continue;
+    if (airportPavedDistance(x, z) < 130) continue; // keep the runways and their approaches clear
     const f = fbm(x * 0.0011 + 5, z * 0.0011 + 1, 4);
     const edge = smooth(CITY_R + 20, CITY_R + 260, r);
     if (f < 0.46 - edge * 0.06 + (1 - edge) * 0.25) continue;
@@ -181,6 +184,7 @@ export function buildVegetation(root, occupied, extra = []) {
     total += list.length;
   }
   group.userData.count = total;
+  group.userData.trunks = trunks;
   root.add(group);
   return group;
 }

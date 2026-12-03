@@ -117,6 +117,8 @@ export function buildFlows(root, transit) {
     const p = transit.routes.maglev, pts = [], v = new THREE.Vector3();
     for (let s = 0; s <= p.total; s += 30) { p.at(s, v); pts.push([v.x, Math.max(v.y, 2) + 3, v.z]); }
     mg.line(pts, 12); mg.line(pts.slice().reverse(), 5);
+    const al = transit.routes.airportLink;
+    if (al) { const ap = []; for (let s = 0; s <= al.total; s += 30) { al.at(s, v); ap.push([v.x, Math.max(v.y, 2) + 3, v.z]); } mg.line(ap, 9); mg.line(ap.slice().reverse(), 4); }
     add('movement', tv.mesh(LENS_COLORS.movement, { speed: 0.6, dash: 110, base: 0.2 }), mg.mesh(0x9fd0ff, { speed: 1.4, dash: 420, base: 0.2 }));
   }
   { // CYBERNATION: sensors everywhere report inward; the core balances production and distribution

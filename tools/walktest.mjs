@@ -1,0 +1,35 @@
+// Drives the walking camera headlessly: node tools/walktest.mjs  (dev server must be running)
+import { chromium } from 'playwright';
+const out = process.env.SHOT_DIR || 'shots';
+const browser = await chromium.launch({ args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader'] });
+const page = await browser.newPage({ viewport: { width: 1400, height: 800 } });
+page.on('pageerror', (e) => console.log('[pageerror]', e.message));
+page.on('console', (m) => { if (m.type() === 'error') console.log('[error]', m.text().slice(0, 300)); });
+await page.goto((process.env.BASE || 'http://localhost:5173/') + '?skip&hour=15');
+await page.waitForFunction(() => window.__ready === true, null, { timeout: 90000 });
+const pos = () => page.evaluate(() => { const w = window.__app.walk, c = window.__app.camera; return { active: w.active, x: +w.pos.x.toFixed(1), y: +w.pos.y.toFixed(2), z: +w.pos.z.toFixed(1), fov: +c.fov.toFixed(1), near: c.near, camY: +c.position.y.toFixed(1) }; });
+await page.click('.tourbar .walk');
+await page.waitForTimeout(2800);
+console.log('entered     ', JSON.stringify(await pos()));
+await page.keyboard.down('KeyW'); await page.waitForTimeout(3000); await page.keyboard.up('KeyW');
+console.log('walked 3 s  ', JSON.stringify(await pos()));
+await page.keyboard.down('ShiftLeft'); await page.keyboard.down('KeyW'); await page.waitForTimeout(6000); await page.keyboard.up('KeyW'); await page.keyboard.up('ShiftLeft');
+const p = await pos();
+console.log('ran at dome ', JSON.stringify(p), 'distance from centre', Math.hypot(p.x, p.z).toFixed(1), '(dome wall is at 84.5)');
+await page.mouse.move(700, 400); await page.mouse.down(); await page.mouse.move(400, 380, { steps: 8 }); await page.mouse.up();
+await page.screenshot({ path: `${out}/t-dome.png` });
+// off the boulevard towards the moat: must stop at the water's edge
+await page.evaluate(() => window.__app.hud.startWalk({ at: [160, 60], look: [0, 60] }));
+await page.keyboard.down('KeyW'); await page.waitForTimeout(5000); await page.keyboard.up('KeyW');
+const m = await pos();
+console.log('at the moat ', JSON.stringify(m), 'distance from centre', Math.hypot(m.x, m.z).toFixed(1), '(moat edge is at 130)');
+await page.click('.walkbar .places button:nth-child(4)');
+await page.waitForTimeout(600);
+await page.keyboard.down('KeyW'); await page.waitForTimeout(2500); await page.keyboard.up('KeyW');
+console.log('waterway    ', JSON.stringify(await pos()));
+await page.screenshot({ path: `${out}/t-water.png` });
+await page.keyboard.press('Escape');
+await page.waitForTimeout(3000);
+console.log('left        ', JSON.stringify(await pos()), 'orbit distance', await page.evaluate(() => Math.round(window.__app.rig.distance)));
+await page.screenshot({ path: `${out}/t-left.png` });
+await browser.close();

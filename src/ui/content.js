@@ -189,6 +189,15 @@ export const ENTITIES = {
     why: 'Fresco designed sea cities to relieve pressure on the land and to farm and study the oceans without harming them. He described platforms up to three-quarters of a mile across, on columns 20 ft in diameter reaching 150 ft down.',
     model: 'A 600 m ring platform around a lagoon and a glass dome, with three mariculture farms. The layout is ours, assembled from the elements he described.',
   },
+  airport: {
+    title: 'Airport', belt: 'Beyond the city', lead: 'One terminal dome at the centre of eight runways.',
+    plan: [
+      q('The central dome of this airport contains terminals, maintenance facilities, service centers, and hotels. The runways are arranged in a radial configuration, which allows airplanes to easily take off into the prevailing winds and to avoid dangerous crosswind landings.', 'DTF'),
+      q('Emergency stations at the edge of the runways are fully equipped with built-in fire fighting equipment and emergency arresting gear. All runways are equipped with built-in sprinkler systems. Passengers are transported to and from the airport by underground conveyors.', 'DTF'),
+    ],
+    why: 'It is the circular city’s logic applied to flight. With runways pointing every way, one always faces the wind, and every gate is the same short distance from the centre.',
+    model: 'The eight-pointed canopy, the ring taxiway and the slanted runways follow photographs of Fresco’s model. Sizes are ours: a 250 m canopy and 1,350 m runways. Aircraft here take off and land into a wind from the east-north-east. The maglev shuttle to the city is our stand-in for his underground conveyors.',
+  },
 };
 
 /** Fallback card for a belt when the click lands on open ground. */
@@ -209,7 +218,7 @@ export const LENSES = [
     text: 'Crops from the glass vaults and the open fields are gathered at the belt edge and sent in to the dining band and the access centers. Nothing travels more than about a kilometre.',
     quote: q('All of your garbage is compressed and pumped, recycled out to the agricultural belt; there are no garbage trucks, there are no dump fields.', 'LK74') },
   { id: 'movement', name: 'Movement', hint: 'No cars needed',
-    text: 'Transveyors run out along every boulevard and round three loops. The maglev line passes under the dome to other cities.',
+    text: 'Transveyors run out along every boulevard and round three loops. The maglev line passes under the dome to other cities, and a shuttle runs east to the airport.',
     quote: q('This system facilitates efficient transportation for city residents, eliminating the need for automobiles.', 'DTF') },
   { id: 'cybernation', name: 'Cybernation', hint: 'The city’s nervous system',
     text: 'Sensors in every belt report conditions to the core, which balances production against use. It manages water, soil, energy and air.',
@@ -254,6 +263,9 @@ export const TOUR = [
   { id: 'sea', title: 'Cities in the sea', hour: 7.1, view: { t: [1750, 20, 4550], dist: 1250, az: 62, el: 14 }, drift: 0.02,
     text: 'The maglev runs on to a floating city offshore, built for ocean farming and research. In Fresco’s plan cities are linked into a network and the land between them is left to recover.',
     quote: q('Between cities we let everything go back to nature.', 'LK74') },
+  { id: 'airport', title: 'An airport on the same plan', hour: 8.3, view: { t: [4300, 10, -300], dist: 2300, az: 160, el: 27 }, drift: 0.015,
+    text: 'East of the city, Fresco’s airport repeats the idea: one dome for everything, and runways fanned around it so that an aircraft can always take off into the wind.',
+    quote: q('The runways are arranged in a radial configuration, which allows airplanes to easily take off into the prevailing winds and to avoid dangerous crosswind landings.', 'DTF') },
   { id: 'end', title: 'The future is a design problem', hour: 17.9, view: { t: [0, 0, 0], dist: 4300, az: -118, el: 16 }, drift: 0.02,
     text: 'None of this needs undiscovered science. Fresco’s point was that a city can be designed, tested and improved like any other machine. Now explore it yourself.',
     quote: q('If you want a better world you have to work towards it. If you do nothing, nothing will happen.', 'RM') },
