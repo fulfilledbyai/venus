@@ -75,7 +75,18 @@ function boot() {
 
   const timer = new THREE.Timer();
   let frame = 0, lastHour = sky.hour;
+  // Power saving: after 20 s with no input and no camera move, draw 15 frames a second (24 while the
+  // view drifts) instead of 60. Any touch, key or pointer movement brings the full rate straight back.
+  let lastInput = performance.now(), lastFrame = 0, saving = false;
+  for (const ev of ['pointerdown', 'pointermove', 'wheel', 'keydown', 'touchstart']) addEventListener(ev, () => { lastInput = performance.now(); }, { passive: true, capture: true });
+  app.power = { get saving() { return saving; } };
   function tick() {
+    requestAnimationFrame(tick);
+    const now = performance.now();
+    const moving = build || rig.flight || hud.state.hourTarget != null || (walk.active && (walk.blend || walk.vel.lengthSq() > 0.01));
+    saving = !params.has('fullrate') && !moving && now - lastInput > 20000;
+    if (saving && now - lastFrame < 1000 / (rig.drift ? 24 : 15) - 2) return;
+    lastFrame = now;
     timer.update();
     const dt = Math.min(timer.getDelta(), 0.1);
     shared.uTime.value += dt;
@@ -104,9 +115,8 @@ function boot() {
     gfx.bloom.intensity = lerp(0.55, 1.25, Math.max(sky.nightFactor, lens * 0.6));
     sky.update(dt, camera, walk.active ? walk.pos : rig.target, walk.active ? 200 : rig.distance * 0.75);
     gfx.render(dt);
-    gfx.adapt(dt);
+    if (!saving) gfx.adapt(dt); // the resolution governor must not mistake the saving rate for a slow machine
     if (++frame === 8) { window.__ready = true; document.body.classList.add('ready'); }
-    requestAnimationFrame(tick);
   }
   tick();
   window.__app = app;

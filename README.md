@@ -25,7 +25,7 @@ npm run dev        # http://localhost:5173
 npm run build      # static site in dist/, works from any folder
 ```
 
-Useful URL parameters: `?skip` (no intro), `?hour=21.5`, `?lens=energy`, `?tour=3`, `?walk=x,z,yaw,pitch` (start on foot; angles in degrees), `?q=low|medium|high`, `?view=x,y,z,dist,azimuth,elevation`.
+Useful URL parameters: `?skip` (no intro), `?hour=21.5`, `?lens=energy`, `?tour=3`, `?walk=x,z,yaw,pitch` (start on foot; angles in degrees), `?q=low|medium|high`, `?fullrate` (never drop to the idle frame rate), `?view=x,y,z,dist,azimuth,elevation`.
 
 ## How it is put together
 

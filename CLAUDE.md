@@ -31,6 +31,10 @@ Interactive three.js model of Fresco's circular city. Static site, Vite, no asse
 - `src/city/ground.js` is the only place that knows what is walkable or solid. New buildings need a circle there or people walk through them.
 - The airport sits at `AIRPORT` in plan.js (level 5 m). `heightAt` grades the airfield flat; keep `AIRPORT.flatR` larger than the farthest runway end.
 
+## Power saving
+- `main.js` drops to 15 fps (24 while the view drifts) after 20 s without input or camera movement. `?fullrate` turns this off;
+  use it when measuring frame rate. `tools/shots.mjs` measures within the first 20 s, so it is unaffected.
+
 ## Gotchas
 - three is pinned to 0.187 (postprocessing 6.39 requires < 0.188). `PCFSoftShadowMap` and `Clock` are gone in r187.
 - `arcSweepGeometry` needs a counter-clockwise profile in (dr, y); closed profiles are auto-corrected, open ones are not.
