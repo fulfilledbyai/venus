@@ -29,7 +29,7 @@ export function createHud(app) {
 
   // ---------------------------------------------------------------- brand + metabolism bar
   const top = h('header', 'top');
-  top.append(h('div', 'brand', `<span class="mark" aria-hidden="true"></span><div><h1>Circular City</h1><p>A study of Jacque Fresco’s design</p></div>`));
+  top.append(h('div', 'brand', `<span class="mark" aria-hidden="true"></span><div><h1>Venus</h1><p>A study of Jacque Fresco’s design</p></div>`));
   const yields = h('div', 'yields');
   const Y = {};
   const addYield = (key, label, tip) => { const el = h('div', 'yield', `<span class="yl">${label}</span><span class="yv" data-k="${key}">–</span><span class="ys" data-s="${key}"></span>`); el.title = tip; yields.append(el); Y[key] = { v: el.querySelector('.yv'), s: el.querySelector('.ys') }; };
@@ -304,7 +304,7 @@ export function createHud(app) {
 
   // ---------------------------------------------------------------- intro
   const intro = h('div', 'intro');
-  intro.innerHTML = `<div class="inner"><p class="eyebrow">An interactive model</p><h1>Circular City</h1>
+  intro.innerHTML = `<div class="inner"><p class="eyebrow">An interactive model</p><h1>Venus</h1>
     <p class="sub">Jacque Fresco designed a city the way an engineer designs a machine: one sector, worked out completely, repeated eight times. Build it and look inside.</p>
     <button class="go">Build the city</button><p class="fine">Unofficial tribute. Not affiliated with The Venus Project.</p></div>`;
   ui.append(intro);

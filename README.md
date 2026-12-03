@@ -1,10 +1,10 @@
-# Circular City
+# Venus
 
 An interactive 3D model of the circular city designed by Jacque Fresco (1916–2017). It runs in a browser, and the whole city is generated from one plan file.
 
 > **Unofficial tribute.** This project is not affiliated with, endorsed by, or produced by The Venus Project or the Jacque Fresco Foundation, and it does not speak for them. The city shown is our own interpretation of Fresco's published work. See [NOTICE](NOTICE).
 
-Live at **https://circular-city.tezzarida.io**
+Live at **https://venus.tezzarida.io**
 
 ## What you can do in it
 
