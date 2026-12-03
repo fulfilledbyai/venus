@@ -6,6 +6,8 @@ An interactive 3D model of the circular city designed by Jacque Fresco (1916–2
 
 Live at **https://venus.tezzarida.io** · по-русски: **https://venus.tezzarida.io/ru/**
 
+Source: https://github.com/fulfilledbyai/venus
+
 ## What you can do in it
 
 - **Build it.** The intro raises the city ring by ring from bare ground.

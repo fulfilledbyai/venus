@@ -22,9 +22,9 @@ Interactive three.js model of Fresco's circular city. Static site, Vite, no asse
 - Anything not from a source is labelled "in this model" / "ours".
 - No Venus Project assets or logo. The product is called "Venus" (renamed from "Circular City" by the owner on 2026-12-03); it is an unofficial tribute and says so on every screen.
 - Published on 2026-12-03 at https://venus.tezzarida.io (Cloudflare Workers static assets; `npm run build && npx wrangler deploy`,
-  needs `CLOUDFLARE_API_TOKEN`). The owner chose to publish before hearing from The Venus Project, whose terms reserve all
-  rights and who have issued a takedown against a fan-made circular-city video before. The permission letter is still unsent:
-  `docs/LETTER-TO-THE-VENUS-PROJECT.md`. The GitHub repo has not been pushed.
+  needs `CLOUDFLARE_API_TOKEN`). Source: https://github.com/fulfilledbyai/venus (public).
+  The Venus Project's terms reserve all rights in Fresco's designs and they have not yet been asked; the letter in
+  `docs/LETTER-TO-THE-VENUS-PROJECT.md` is unsent. If they object, the owner decides what changes.
 
 ## Walking camera
 - `src/engine/walk.js` owns the camera while `walk.active`; `main.js` then skips `rig.update`. It sets near 0.4 / fov 62 and restores both on exit.

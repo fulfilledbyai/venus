@@ -1,5 +1,7 @@
 {
   "name": "venus",
+  "repository": "github:fulfilledbyai/venus",
+  "homepage": "https://venus.tezzarida.io",
   "version": "0.1.0",
   "description": "An interactive, procedurally generated 3D study of the circular city concept of Jacque Fresco. Unofficial and not affiliated with The Venus Project.",
   "private": true,
